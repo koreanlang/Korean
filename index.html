@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>dilcate — Koreya Dili Platforması</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inspiration&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-grad: radial-gradient(circle at 50% 15%, rgba(48, 102, 224, 0.34) 0%, rgba(12, 25, 66, 0.85) 48%, #060b20 100%);
+      --panel-bg: rgba(15, 29, 72, 0.76);
+      --panel-soft: rgba(24, 46, 110, 0.65);
+      --card-bg: rgba(31, 58, 136, 0.72);
+      --border-col: rgba(140, 176, 255, 0.25);
+      --border-strong: rgba(162, 194, 255, 0.48);
+      --text-main: #f4f7ff;
+      --text-sub: #c2d3fa;
+      --accent: #3b7bff;
+      --accent-dark: #214fc2;
+    }
+
+    body.light-space {
+      --bg-grad: radial-gradient(circle at 50% 15%, rgba(112, 158, 255, 0.35) 0%, rgba(28, 52, 118, 0.9) 55%, #122152 100%);
+      --panel-bg: rgba(22, 42, 98, 0.84);
+      --panel-soft: rgba(34, 62, 138, 0.75);
+      --card-bg: rgba(44, 78, 168, 0.78);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg-grad);
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    #starfield {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 28px 24px 70px;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 24px;
+      border-radius: 26px;
+      background: var(--panel-bg);
+      border: 1px solid var(--border-col);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 18px 44px rgba(2, 6, 20, 0.55);
+      margin-bottom: 30px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(65, 125, 255, 0.35), rgba(24, 48, 118, 0.8));
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+    }
+
+    .brand-name {
+      font-family: 'Inspiration', cursive;
+      font-size: 62px;
+      line-height: 0.9;
+      color: #ffffff;
+      text-shadow: 0 0 24px rgba(100, 160, 255, 0.55);
+    }
+
+    .admin-tag {
+      display: none;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(59, 123, 255, 0.28);
+      border: 1px solid #9ec0ff;
+      color: #ffffff;
+    }
+
+    body.is-admin .admin-tag {
+      display: inline-block;
+    }
+
+    .nav-capsule {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 6px;
+      border-radius: 999px;
+      background: rgba(10, 20, 52, 0.65);
+      border: 1px solid var(--border-col);
+    }
+
+    .nav-btn {
+      padding: 10px 22px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      color: #ffffff;
+      background: rgba(65, 115, 235, 0.22);
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      border-color: #9ec0ff;
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 6px 20px rgba(45, 108, 245, 0.45);
+    }
+
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .stat-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 18px;
+      background: var(--panel-soft);
+      border: 1px solid var(--border-col);
+      font-size: 16px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .stat-badge span.num {
+      color: #82b4ff;
+      font-weight: 700;
+    }
+
+    .profile-avatar-btn {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 2px solid #8cb4ff;
+      background: radial-gradient(circle at 30% 30%, #4b86ff, #172e70);
+      overflow: hidden;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 18px rgba(72, 130, 255, 0.45);
+      transition: transform 0.2s ease;
+      padding: 0;
+    }
+
+    .profile-avatar-btn:hover { transform: scale(1.06); }
+
+    .profile-avatar-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .icon-square-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: var(--panel-soft);
+      border: 1px solid var(--border-col);
+      color: #ffffff;
+      font-size: 20px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .icon-square-btn:hover {
+      border-color: var(--border-strong);
+      background: rgba(58, 106, 224, 0.35);
+    }
+
+    .view-panel { display: none; }
+    .view-panel.active { display: block; animation: fadeIn 0.22s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .box-container {
+      background: var(--panel-bg);
+      border: 1px solid var(--border-col);
+      border-radius: 26px;
+      padding: 24px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 18px 44px rgba(2, 6, 20, 0.5);
+    }
+
+    .box-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .box-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    /* Yalnız Admin rejimində görünən əlavəetmə düymələri */
+    .admin-only-btn {
+      display: none;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: rgba(59, 123, 255, 0.25);
+      color: #dce8ff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    body.is-admin .admin-only-btn {
+      display: inline-block;
+    }
+
+    .admin-only-btn:hover {
+      background: rgba(59, 123, 255, 0.45);
+      color: #fff;
+    }
+
+    .scroll-wrapper {
+      display: flex;
+      gap: 12px;
+      height: 640px;
+    }
+
+    .scroll-list {
+      flex: 1;
+      overflow-y: auto;
+      scrollbar-width: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .scroll-list::-webkit-scrollbar { display: none; }
+
+    .sidebar-item {
+      width: 100%;
+      text-align: left;
+      padding: 16px 20px;
+      border-radius: 16px;
+      border: 1px solid var(--border-col);
+      background: var(--panel-soft);
+      color: #eef3ff;
+      font-size: 17px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .sidebar-item:hover {
+      background: rgba(58, 106, 224, 0.35);
+      border-color: var(--border-strong);
+    }
+
+    .sidebar-item.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      border-color: #a6c6ff;
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 8px 22px rgba(38, 96, 224, 0.42);
+    }
+
+    .track-bar {
+      width: 8px;
+      height: 100%;
+      background: rgba(140, 175, 255, 0.14);
+      border-radius: 999px;
+      position: relative;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .track-thumb {
+      width: 8px;
+      height: 140px;
+      background: linear-gradient(180deg, #74a8ff, #356cf0);
+      border-radius: 999px;
+      position: absolute;
+      top: 0;
+      left: 0;
+      cursor: grab;
+    }
+
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .theory-card {
+      position: relative;
+      background: var(--panel-bg);
+      border: 1px solid var(--border-col);
+      border-radius: 26px;
+      padding: 38px 28px 28px;
+      margin-top: 18px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 18px 44px rgba(2, 6, 20, 0.5);
+    }
+
+    .floating-pill-title {
+      position: absolute;
+      top: -22px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 10px 34px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #2b59c3, #19388a);
+      border: 1px solid #96baff;
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(8, 18, 52, 0.65);
+      white-space: nowrap;
+    }
+
+    .theory-body {
+      font-size: 17px;
+      line-height: 1.8;
+      color: var(--text-sub);
+    }
+
+    .theory-body strong { color: #ffffff; }
+
+    .three-col-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .letter-tile {
+      padding: 22px 16px;
+      border-radius: 20px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-col);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 118px;
+    }
+
+    .letter-tile:hover {
+      transform: translateY(-3px);
+      border-color: #9ec0ff;
+      background: rgba(58, 108, 228, 0.42);
+    }
+
+    .letter-main {
+      font-size: 32px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .letter-sub {
+      font-size: 16px;
+      color: #a6c4ff;
+      margin-top: 8px;
+    }
+
+    .flash-center {
+      max-width: 820px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .flash-card-box {
+      position: relative;
+      margin: 26px 0;
+      padding: 64px 32px 44px;
+      border-radius: 28px;
+      background: radial-gradient(circle at 50% 0%, rgba(72, 126, 245, 0.3), rgba(15, 29, 72, 0.88));
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 20px 50px rgba(3, 8, 24, 0.55);
+    }
+
+    .flash-word {
+      font-size: clamp(46px, 7vw, 78px);
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 12px;
+    }
+
+    .flash-trans {
+      font-size: 21px;
+      color: var(--text-sub);
+      margin-bottom: 28px;
+    }
+
+    .pill-btn {
+      padding: 13px 26px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: rgba(52, 98, 214, 0.45);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.18s;
+    }
+
+    .pill-btn:hover { background: rgba(68, 122, 245, 0.68); }
+
+    .flash-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .story-panel {
+      position: relative;
+      background: var(--panel-soft);
+      border: 1px solid var(--border-col);
+      border-radius: 22px;
+      padding: 36px 26px 26px;
+      margin-top: 16px;
+    }
+
+    .quiz-center {
+      max-width: 740px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .quiz-options-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-width: 500px;
+      margin: 24px auto;
+    }
+
+    .quiz-choice {
+      padding: 16px 22px;
+      border-radius: 18px;
+      border: 1px solid var(--border-col);
+      background: var(--card-bg);
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.18s;
+    }
+
+    .quiz-choice:hover {
+      border-color: #9ec0ff;
+      background: rgba(58, 108, 228, 0.45);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 8, 24, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      place-items: center;
+      z-index: 50;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open { display: grid; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #0f1e4b;
+      border: 1px solid var(--border-strong);
+      border-radius: 26px;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    }
+
+    .modal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .modal-top h3 { font-size: 22px; color: #ffffff; }
+
+    .close-modal {
+      background: transparent;
+      border: none;
+      color: #9ec0ff;
+      font-size: 26px;
+      cursor: pointer;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 14px;
+      color: #a6c4ff;
+      margin-bottom: 6px;
+    }
+
+    .form-input, .form-textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border-col);
+      background: rgba(8, 16, 42, 0.75);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 15px;
+    }
+
+    .form-textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .profile-stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 18px 0;
+      text-align: center;
+    }
+
+    .p-stat-box {
+      padding: 14px 10px;
+      border-radius: 16px;
+      background: rgba(25, 48, 114, 0.65);
+      border: 1px solid var(--border-col);
+    }
+
+    .p-stat-box strong {
+      display: block;
+      font-size: 22px;
+      color: #82b4ff;
+    }
+
+    .p-stat-box span {
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .admin-box {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(8, 16, 42, 0.55);
+      border: 1px dashed rgba(158, 192, 255, 0.35);
+    }
+
+    .json-export-area {
+      width: 100%;
+      min-height: 110px;
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 12px;
+      background: #060b20;
+      color: #b7d0ff;
+      border: 1px solid var(--border-col);
+      font-family: monospace;
+      font-size: 12px;
+      display: none;
+    }
+
+    @media (max-width: 920px) {
+      .main-grid { grid-template-columns: 1fr; }
+      .three-col-grid { grid-template-columns: repeat(2, 1fr); }
+      .scroll-wrapper { height: 300px; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="starfield"></canvas>
+
+<div class="app-shell">
+  <header class="top-bar">
+    <div class="brand-group" data-view="view-dersler">
+      <div class="brand-icon">
+        <svg width="28" height="28" viewBox="0 0 64 64" fill="none">
+          <circle cx="32" cy="34" r="20" fill="#3B7BFF" fill-opacity="0.3" stroke="#9EC0FF" stroke-width="3"/>
+          <path d="M18 22L13 12L24 17M46 22L51 12L40 17" stroke="#9EC0FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="25" cy="33" r="3.5" fill="#fff"/>
+          <circle cx="39" cy="33" r="3.5" fill="#fff"/>
+        </svg>
+      </div>
+      <div class="brand-name">dilcate</div>
+      <span class="admin-tag">Admin</span>
+    </div>
+
+    <nav class="nav-capsule">
+      <button class="nav-btn active" data-view="view-dersler">Dərslər</button>
+      <button class="nav-btn" data-view="view-luget">Lüğət</button>
+      <button class="nav-btn" data-view="view-hekayeler">Hekayələr</button>
+      <button class="nav-btn" data-view="view-test">Test</button>
+    </nav>
+
+    <div class="status-group">
+      <div class="stat-badge" title="Ardıcıl öyrənmə günü">
+        <span>🔥</span>
+        <span class="num" id="streakCount">1</span>
+        <span>Gün</span>
+      </div>
+
+      <div class="stat-badge" title="Toplanan XP">
+        <span>✦</span>
+        <span class="num" id="xpCount">0</span>
+        <span>XP</span>
+      </div>
+
+      <button class="profile-avatar-btn" id="openProfileBtn" title="Profil və Admin Girişi">
+        <img id="headerAvatarImg" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%231d3a8a'/><circle cx='50' cy='38' r='18' fill='%239ec0ff'/><path d='M20 88 C20 66, 80 66, 80 88' fill='%239ec0ff'/></svg>" alt="Profil" />
+      </button>
+
+      <button class="icon-square-btn" id="themeBtn" title="Parlaqlığı dəyiş">☀</button>
+    </div>
+  </header>
+
+  <section id="view-dersler" class="view-panel active">
+    <div class="main-grid">
+      <div class="box-container">
+        <div class="box-header">
+          <div class="box-title">Dərslər</div>
+          <button class="admin-only-btn" id="openAddLessonBtn">+ Dərs</button>
+        </div>
+        <div class="scroll-wrapper">
+          <div class="scroll-list" id="lessonList"></div>
+          <div class="track-bar" id="lessonTrack">
+            <div class="track-thumb" id="lessonThumb"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="right-column">
+        <div class="theory-card">
+          <div class="floating-pill-title" id="lessonBadgeTitle">Əlifba</div>
+          <div class="theory-body" id="lessonTheoryText"></div>
+        </div>
+
+        <div class="box-container">
+          <div class="box-header">
+            <div class="box-title">Hərflər və Səslər</div>
+            <span style="font-size: 13px; color: #9ec0ff;">Dinləmək və +5 XP üçün karta kliklə</span>
+          </div>
+          <div class="three-col-grid" id="lessonTilesGrid"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-luget" class="view-panel">
+    <div class="box-container flash-center">
+      <div class="box-header">
+        <div class="box-title">Söz Kartları</div>
+        <button class="admin-only-btn" id="openAddWordBtn">+ Söz</button>
+      </div>
+
+      <div class="flash-card-box">
+        <div class="floating-pill-title" id="cardTopicLabel">Mövzu 1</div>
+        <div class="flash-word" id="flashWord">안녕하세요</div>
+        <div class="flash-trans" id="flashMeaning">Salam (nəzakətli)</div>
+        <button class="pill-btn" id="listenWordBtn">🔊 Tələffüzü dinlə</button>
+      </div>
+
+      <div class="flash-actions">
+        <button class="pill-btn" id="cardRepeatBtn">Təkrar</button>
+        <button class="pill-btn" id="cardSkipBtn">Keç</button>
+        <button class="pill-btn" style="background: linear-gradient(135deg, #3b7bff, #214fc2);" id="cardLearnedBtn">Öyrəndim (+10 XP)</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-hekayeler" class="view-panel">
+    <div class="main-grid">
+      <div class="box-container">
+        <div class="box-header">
+          <div class="box-title">Hekayələr</div>
+          <button class="admin-only-btn" id="openAddStoryBtn">+ Hekayə</button>
+        </div>
+        <div class="scroll-wrapper">
+          <div class="scroll-list" id="storyList"></div>
+          <div class="track-bar" id="storyTrack">
+            <div class="track-thumb" id="storyThumb"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="right-column">
+        <div class="story-panel">
+          <div class="floating-pill-title">Koreyaca Mətn</div>
+          <div class="theory-body" style="font-size: 26px; color: #fff; font-weight: 600;" id="storyKoText"></div>
+        </div>
+        <div class="story-panel">
+          <div class="floating-pill-title">Azərbaycan Dilində</div>
+          <div class="theory-body" style="font-size: 20px;" id="storyAzText"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-test" class="view-panel">
+    <div class="box-container quiz-center">
+      <div class="box-header" style="justify-content: center;">
+        <div class="box-title">Bilik Yoxlaması</div>
+      </div>
+      <div style="font-size: 32px; font-weight: 700; margin-top: 12px;" id="quizQuestion"></div>
+      <div class="quiz-options-col" id="quizOptions"></div>
+      <div style="font-size: 18px; font-weight: 600; color: #8cb4ff; min-height: 28px;" id="quizFeedback"></div>
+      <button class="pill-btn" style="margin-top: 14px;" id="nextQuizBtn">Növbəti Sual →</button>
+    </div>
+  </section>
+</div>
+
+<!-- PROFIL VƏ ADMİNLİK MODALI -->
+<div class="modal-backdrop" id="profileModal">
+  <div class="modal-card">
+    <div class="modal-top">
+      <h3>Profil və Adminlik</h3>
+      <button class="close-modal" data-close="profileModal">&times;</button>
+    </div>
+
+    <div style="text-align: center; margin-bottom: 16px;">
+      <img id="modalAvatarPreview" src="" alt="Profil" style="width: 92px; height: 92px; border-radius: 50%; object-fit: cover; border: 2px solid #8cb4ff;" />
+      <div style="margin-top: 10px;">
+        <label for="avatarUpload" class="mini-add-btn" style="cursor: pointer; display: inline-block; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border-strong); background: rgba(59,123,255,0.22); color: #fff; font-size: 13px;">Şəkli dəyiş</label>
+        <input type="file" id="avatarUpload" accept="image/*" style="display: none;" />
+      </div>
+    </div>
+
+    <div class="profile-stats-row">
+      <div class="p-stat-box"><strong id="profStreak">1</strong><span>Gün seriyası</span></div>
+      <div class="p-stat-box"><strong id="profXp">0</strong><span>Ümumi XP</span></div>
+      <div class="p-stat-box"><strong id="profLearned">0</strong><span>Öyrənilən söz</span></div>
+    </div>
+
+    <div class="form-group">
+      <label>Adınız</label>
+      <input type="text" class="form-input" id="profNameInput" placeholder="Adınızı yazın..." />
+    </div>
+    <div class="form-group">
+      <label>Gündəlik Hədəf</label>
+      <input type="text" class="form-input" id="profGoalInput" placeholder="Məs: Hər gün 10 dəqiqə Koreya dili" />
+    </div>
+
+    <button class="pill-btn" style="width: 100%; background: linear-gradient(135deg, #3b7bff, #214fc2);" id="saveProfileBtn">Profili Saxla</button>
+
+    <div class="admin-box">
+      <div style="font-size: 14px; font-weight: 700; color: #9ec0ff; margin-bottom: 8px;">Admin Rejimi (PIN)</div>
+      <div id="adminLoginArea">
+        <div style="display: flex; gap: 8px;">
+          <input type="password" class="form-input" id="adminPinInput" placeholder="Admin PIN kodu (standart: 1234)" />
+          <button class="pill-btn" id="unlockAdminBtn" style="padding: 10px 18px; font-size: 14px; white-space: nowrap;">Daxil ol</button>
+        </div>
+      </div>
+      <div id="adminActiveArea" style="display: none;">
+        <p style="font-size: 13px; color: #c2d3fa; margin-bottom: 10px;">Admin rejimi aktivdir. Yeni dərs/söz/hekayə əlavə edə və bütün məlumatları JSON kimi kopyalaya bilərsən.</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+          <button class="pill-btn" id="exportDataBtn" style="padding: 9px 14px; font-size: 13px;">JSON Kopyala / Göstər</button>
+          <button class="pill-btn" id="lockAdminBtn" style="padding: 9px 14px; font-size: 13px; background: rgba(180,60,60,0.35);">Çıxış</button>
+        </div>
+        <textarea class="json-export-area" id="jsonExportArea" readonly></textarea>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- YENİ DƏRS / SÖZ / HEKAYƏ ƏLAVƏ ETMƏ MODALI -->
+<div class="modal-backdrop" id="addModal">
+  <div class="modal-card">
+    <div class="modal-top">
+      <h3 id="addModalTitle">Yeni Dərs Əlavə Et</h3>
+      <button class="close-modal" data-close="addModal">&times;</button>
+    </div>
+    <div id="addFormFields"></div>
+    <button class="pill-btn" style="width: 100%; background: linear-gradient(135deg, #3b7bff, #214fc2); margin-top: 8px;" id="confirmAddBtn">Əlavə Et</button>
+  </div>
+</div>
+
+<script>
+  // İstədiyin şəxsi Admin PIN kodunu buradan dəyişə bilərsən:
+  const ADMIN_PIN = "1234";
+
+  const DEFAULT_DATA = {
+    lessons: [
+      {
+        title: "Əlifba",
+        theory: "Koreya əlifbası <strong>Hanqıl (한글)</strong> 1443-cü ildə <strong>Kral Böyük Seconq</strong> tərəfindən oxuyub-yazmağı asanlaşdırmaq məqsədilə yaradılıb. Əlifba cəmi <strong>40 hərfdən</strong> ibarətdir: <strong>24 əsas hərf</strong> (14 sadə samit, 10 sadə sait) və <strong>16 mürəkkəb hərf</strong> (5 qoşa samit, 11 mürəkkəb sait). Hərflər yan-yana deyil, <strong>heca blokları</strong> şəklində birləşdirilir (məsələn: <strong>ㅎ + ㅏ + ㄴ = 한</strong>).",
+        tiles: [
+          { char: "한", sub: "han" }, { char: "글", sub: "qıl" }, { char: "아", sub: "a" },
+          { char: "가", sub: "qa" }, { char: "나", sub: "na" }, { char: "다", sub: "da" },
+          { char: "라", sub: "ra" }, { char: "마", sub: "ma" }, { char: "바", sub: "ba" }
+        ]
+      },
+      {
+        title: "Samitlər",
+        theory: "Koreya dilində <strong>14 sadə samit</strong> və <strong>5 qoşa samit</strong> var. Samitlərin forması tələffüz zamanı dilin, dodaqların və boğazın aldığı vəziyyətə uyğun dizayn edilib.",
+        tiles: [
+          { char: "ㄱ", sub: "g / k" }, { char: "ㄴ", sub: "n" }, { char: "ㄷ", sub: "d / t" },
+          { char: "ㄹ", sub: "r / l" }, { char: "ㅁ", sub: "m" }, { char: "ㅂ", sub: "b / p" },
+          { char: "ㅅ", sub: "s" }, { char: "ㅇ", sub: "səssiz / ng" }, { char: "ㅈ", sub: "c / ç" }
+        ]
+      },
+      {
+        title: "Saitlər",
+        theory: "Koreya əlifbasında cəmi <strong>21 sait</strong> var: <strong>10 sadə sait</strong> və <strong>11 mürəkkəb sait</strong>. Heca sait səslə başlayırsa, əvvəlinə tələffüz olunmayan <strong>\"ㅇ\"</strong> samiti artırılır (məsələn: <strong>아</strong> — a, <strong>오</strong> — o, <strong>우</strong> — u).",
+        tiles: [
+          { char: "ㅏ", sub: "A səsi" }, { char: "ㅑ", sub: "Ya səsi" }, { char: "ㅓ", sub: "O səsi" },
+          { char: "ㅕ", sub: "Yo səsi" }, { char: "ㅗ", sub: "O səsi" }, { char: "ㅛ", sub: "Yo səsi" },
+          { char: "ㅜ", sub: "U səsi" }, { char: "ㅠ", sub: "Yu səsi" }, { char: "ㅡ", sub: "I səsi" },
+          { char: "ㅣ", sub: "İ səsi" }
+        ]
+      }
+    ],
+    words: [
+      { topic: "Mövzu 1 · Salamlaşma", ko: "안녕하세요", az: "Salam (nəzakətli)" },
+      { topic: "Mövzu 1 · Salamlaşma", ko: "감사합니다", az: "Təşəkkür edirəm" },
+      { topic: "Mövzu 2 · Gündəlik", ko: "사랑해요", az: "Səni sevirəm" },
+      { topic: "Mövzu 2 · Gündəlik", ko: "학교", az: "Məktəb" },
+      { topic: "Mövzu 2 · Gündəlik", ko: "친구", az: "Dost" }
+    ],
+    stories: [
+      { title: "Hekayə 1 · Tanışlıq", ko: "안녕하세요! 저는 아리입니다. 한국어를 공부해요.", az: "Salam! Mən Ariyəm. Koreya dilini öyrənirəm." },
+      { title: "Hekayə 2 · Hava", ko: "오늘 날씨가 아주 좋습니다. 공원에 갑니다.", az: "Bu gün hava çox gözəldir. Parka gedirəm." },
+      { title: "Hekayə 3 · Kafe", ko: "친구와 같이 따뜻한 커피를 마십니다.", az: "Dostumla birlikdə isti qəhvə içirəm." }
+    ],
+    quizzes: [
+      { q: "\"ㅏ\" saitinin səsi hansıdır?", options: ["A səsi", "U səsi", "İ səsi"], correct: 0 },
+      { q: "\"안녕하세요\" nə deməkdir?", options: ["Sağ ol", "Salam", "Məktəb"], correct: 1 },
+      { q: "Hanqıl neçənci ildə yaradılıb?", options: ["1443", "1890", "1950"], correct: 0 }
+    ]
+  };
+
+  let state = JSON.parse(localStorage.getItem("dilcate_state_v2")) || {
+    xp: 0,
+    streak: 1,
+    lastVisit: new Date().toDateString(),
+    learnedCount: 0,
+    isAdmin: false,
+    profile: { name: "Tələbə", goal: "Hər gün yeni söz öyrənmək", avatar: "" },
+    data: DEFAULT_DATA
+  };
+
+  const todayStr = new Date().toDateString();
+  if (state.lastVisit !== todayStr) {
+    const yesterday = new Date(Date.now() - 86400000).toDateString();
+    state.streak = (state.lastVisit === yesterday) ? state.streak + 1 : 1;
+    state.lastVisit = todayStr;
+    saveState();
+  }
+
+  function saveState() {
+    localStorage.setItem("dilcate_state_v2", JSON.stringify(state));
+    syncUI();
+  }
+
+  function syncUI() {
+    document.body.classList.toggle("is-admin", Boolean(state.isAdmin));
+    document.getElementById("xpCount").textContent = state.xp;
+    document.getElementById("streakCount").textContent = state.streak;
+    document.getElementById("profXp").textContent = state.xp;
+    document.getElementById("profStreak").textContent = state.streak;
+    document.getElementById("profLearned").textContent = state.learnedCount;
+
+    document.getElementById("adminLoginArea").style.display = state.isAdmin ? "none" : "block";
+    document.getElementById("adminActiveArea").style.display = state.isAdmin ? "block" : "none";
+
+    if (state.profile.avatar) {
+      document.getElementById("headerAvatarImg").src = state.profile.avatar;
+    }
+    document.getElementById("modalAvatarPreview").src = document.getElementById("headerAvatarImg").src;
+  }
+
+  function addXP(val) {
+    state.xp += val;
+    saveState();
+  }
+
+  // Hərəkətli ulduzlu səma (requestAnimationFrame)
+  const canvas = document.getElementById("starfield");
+  const ctx = canvas.getContext("2d");
+  let stars = [];
+
+  function buildStars() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    stars = Array.from({ length: 110 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 1.7 + 0.4,
+      vx: (Math.random() - 0.5) * 0.22,
+      vy: -Math.random() * 0.22 - 0.05,
+      a: Math.random() * 0.7 + 0.2,
+      da: (Math.random() - 0.5) * 0.012
+    }));
+  }
+
+  function animateStars() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (const s of stars) {
+      s.x += s.vx;
+      s.y += s.vy;
+      s.a += s.da;
+      if (s.a < 0.15 || s.a > 0.95) s.da *= -1;
+      if (s.x < 0) s.x = canvas.width;
+      if (s.x > canvas.width) s.x = 0;
+      if (s.y < 0) s.y = canvas.height;
+      if (s.y > canvas.height) s.y = 0;
+
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(218, 234, 255, ${Math.max(0.1, Math.min(1, s.a))})`;
+      ctx.fill();
+    }
+    requestAnimationFrame(animateStars);
+  }
+
+  window.addEventListener("resize", buildStars);
+  buildStars();
+  animateStars();
+
+  // Bölmə keçidləri
+  const navBtns = document.querySelectorAll(".nav-btn");
+  const views = document.querySelectorAll(".view-panel");
+
+  function switchView(id) {
+    navBtns.forEach((b) => b.classList.toggle("active", b.dataset.view === id));
+    views.forEach((v) => v.classList.toggle("active", v.id === id));
+  }
+
+  navBtns.forEach((b) => b.addEventListener("click", () => switchView(b.dataset.view)));
+  document.querySelector(".brand-group").addEventListener("click", () => switchView("view-dersler"));
+
+  // Sürüşdürmə zolaqları
+  function setupScrollbar(listId, trackId, thumbId) {
+    const list = document.getElementById(listId);
+    const track = document.getElementById(trackId);
+    const thumb = document.getElementById(thumbId);
+    if (!list || !track || !thumb) return;
+
+    function sync() {
+      const maxScroll = list.scrollHeight - list.clientHeight;
+      const maxTop = track.clientHeight - thumb.clientHeight;
+      if (maxScroll <= 0 || maxTop <= 0) {
+        thumb.style.top = "0px";
+        return;
+      }
+      thumb.style.top = (list.scrollTop / maxScroll) * maxTop + "px";
+    }
+
+    list.addEventListener("scroll", sync);
+
+    let drag = false, startY = 0, startTop = 0;
+    thumb.addEventListener("mousedown", (e) => {
+      drag = true; startY = e.clientY;
+      startTop = parseFloat(thumb.style.top || "0");
+      e.preventDefault();
+    });
+    window.addEventListener("mousemove", (e) => {
+      if (!drag) return;
+      const maxScroll = list.scrollHeight - list.clientHeight;
+      const maxTop = track.clientHeight - thumb.clientHeight;
+      const next = Math.max(0, Math.min(maxTop, startTop + (e.clientY - startY)));
+      thumb.style.top = next + "px";
+      list.scrollTop = (next / maxTop) * maxScroll;
+    });
+    window.addEventListener("mouseup", () => { drag = false; });
+
+    track.addEventListener("click", (e) => {
+      if (e.target === thumb) return;
+      const rect = track.getBoundingClientRect();
+      const maxScroll = list.scrollHeight - list.clientHeight;
+      const maxTop = track.clientHeight - thumb.clientHeight;
+      const next = Math.max(0, Math.min(maxTop, e.clientY - rect.top - thumb.clientHeight / 2));
+      thumb.style.top = next + "px";
+      list.scrollTop = (next / maxTop) * maxScroll;
+    });
+    sync();
+  }
+
+  function speakKorean(text) {
+    if ("speechSynthesis" in window) {
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "ko-KR";
+      speechSynthesis.speak(u);
+    }
+  }
+
+  // Dərslər
+  let activeLessonIdx = 0;
+  function renderLessons() {
+    const listEl = document.getElementById("lessonList");
+    listEl.innerHTML = "";
+    state.data.lessons.forEach((les, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "sidebar-item" + (idx === activeLessonIdx ? " active" : "");
+      btn.textContent = les.title;
+      btn.addEventListener("click", () => {
+        activeLessonIdx = idx;
+        renderLessons();
+      });
+      listEl.appendChild(btn);
+    });
+
+    const cur = state.data.lessons[activeLessonIdx] || state.data.lessons[0];
+    document.getElementById("lessonBadgeTitle").textContent = cur.title;
+    document.getElementById("lessonTheoryText").innerHTML = cur.theory;
+
+    const grid = document.getElementById("lessonTilesGrid");
+    grid.innerHTML = "";
+    cur.tiles.forEach((t) => {
+      const tile = document.createElement("div");
+      tile.className = "letter-tile";
+      tile.innerHTML = `<div class="letter-main">${t.char}</div><div class="letter-sub">${t.sub}</div>`;
+      tile.addEventListener("click", () => {
+        addXP(5);
+        speakKorean(t.char);
+      });
+      grid.appendChild(tile);
+    });
+    setupScrollbar("lessonList", "lessonTrack", "lessonThumb");
+  }
+
+  // Söz Kartları
+  let wordIdx = 0;
+  function renderWordCard() {
+    const w = state.data.words[wordIdx % state.data.words.length];
+    document.getElementById("cardTopicLabel").textContent = w.topic || "Mövzu 1";
+    document.getElementById("flashWord").textContent = w.ko;
+    document.getElementById("flashMeaning").textContent = w.az;
+  }
+
+  document.getElementById("listenWordBtn").addEventListener("click", () => speakKorean(document.getElementById("flashWord").textContent));
+  document.getElementById("cardRepeatBtn").addEventListener("click", renderWordCard);
+  document.getElementById("cardSkipBtn").addEventListener("click", () => {
+    wordIdx = (wordIdx + 1) % state.data.words.length;
+    renderWordCard();
+  });
+  document.getElementById("cardLearnedBtn").addEventListener("click", () => {
+    state.learnedCount += 1;
+    addXP(10);
+    wordIdx = (wordIdx + 1) % state.data.words.length;
+    renderWordCard();
+  });
+
+  // Hekayələr
+  let activeStoryIdx = 0;
+  function renderStories() {
+    const listEl = document.getElementById("storyList");
+    listEl.innerHTML = "";
+    state.data.stories.forEach((st, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "sidebar-item" + (idx === activeStoryIdx ? " active" : "");
+      btn.textContent = st.title;
+      btn.addEventListener("click", () => {
+        activeStoryIdx = idx;
+        renderStories();
+      });
+      listEl.appendChild(btn);
+    });
+
+    const cur = state.data.stories[activeStoryIdx] || state.data.stories[0];
+    document.getElementById("storyKoText").textContent = cur.ko;
+    document.getElementById("storyAzText").textContent = cur.az;
+    setupScrollbar("storyList", "storyTrack", "storyThumb");
+  }
+
+  // Test
+  let quizIdx = 0;
+  function renderQuiz() {
+    const q = state.data.quizzes[quizIdx % state.data.quizzes.length];
+    document.getElementById("quizQuestion").textContent = q.q;
+    document.getElementById("quizFeedback").textContent = "";
+    const optWrap = document.getElementById("quizOptions");
+    optWrap.innerHTML = "";
+    q.options.forEach((txt, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "quiz-choice";
+      btn.textContent = txt;
+      btn.addEventListener("click", () => {
+        if (idx === q.correct) {
+          document.getElementById("quizFeedback").textContent = "Doğrudur! +15 XP";
+          addXP(15);
+        } else {
+          document.getElementById("quizFeedback").textContent = "Yanlışdır, bir daha yoxla.";
+        }
+      });
+      optWrap.appendChild(btn);
+    });
+  }
+
+  document.getElementById("nextQuizBtn").addEventListener("click", () => {
+    quizIdx = (quizIdx + 1) % state.data.quizzes.length;
+    renderQuiz();
+  });
+
+  // Modallar və Admin Girişi
+  document.querySelectorAll("[data-close]").forEach((btn) => {
+    btn.addEventListener("click", () => document.getElementById(btn.dataset.close).classList.remove("open"));
+  });
+
+  document.getElementById("openProfileBtn").addEventListener("click", () => {
+    document.getElementById("profNameInput").value = state.profile.name;
+    document.getElementById("profGoalInput").value = state.profile.goal;
+    document.getElementById("profileModal").classList.add("open");
+  });
+
+  document.getElementById("avatarUpload").addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      state.profile.avatar = reader.result;
+      saveState();
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById("saveProfileBtn").addEventListener("click", () => {
+    state.profile.name = document.getElementById("profNameInput").value || "Tələbə";
+    state.profile.goal = document.getElementById("profGoalInput").value || "";
+    saveState();
+    document.getElementById("profileModal").classList.remove("open");
+  });
+
+  document.getElementById("unlockAdminBtn").addEventListener("click", () => {
+    const entered = document.getElementById("adminPinInput").value.trim();
+    if (entered === ADMIN_PIN) {
+      state.isAdmin = true;
+      document.getElementById("adminPinInput").value = "";
+      saveState();
+    } else {
+      alert("PIN kod yanlışdır.");
+    }
+  });
+
+  document.getElementById("lockAdminBtn").addEventListener("click", () => {
+    state.isAdmin = false;
+    document.getElementById("jsonExportArea").style.display = "none";
+    saveState();
+  });
+
+  document.getElementById("exportDataBtn").addEventListener("click", () => {
+    const area = document.getElementById("jsonExportArea");
+    area.value = JSON.stringify(state.data, null, 2);
+    area.style.display = "block";
+    area.select();
+    navigator.clipboard?.writeText(area.value).catch(() => {});
+  });
+
+  let addMode = "lesson";
+  const addModal = document.getElementById("addModal");
+  const addFormFields = document.getElementById("addFormFields");
+
+  document.getElementById("openAddLessonBtn").addEventListener("click", () => {
+    if (!state.isAdmin) return;
+    addMode = "lesson";
+    document.getElementById("addModalTitle").textContent = "Yeni Dərs Əlavə Et";
+    addFormFields.innerHTML = `
+      <div class="form-group"><label>Dərsin adı</label><input class="form-input" id="inTitle" placeholder="Məs: Mürəkkəb Saitlər"></div>
+      <div class="form-group"><label>İzah mətni</label><textarea class="form-textarea" id="inTheory" placeholder="Dərs izahını yazın..."></textarea></div>
+      <div class="form-group"><label>Kartlar (vergüllə: hərf:oxunuş)</label><input class="form-input" id="inTiles" placeholder="ㅐ:e, ㅔ:e, ㅘ:va"></div>
+    `;
+    addModal.classList.add("open");
+  });
+
+  document.getElementById("openAddWordBtn").addEventListener("click", () => {
+    if (!state.isAdmin) return;
+    addMode = "word";
+    document.getElementById("addModalTitle").textContent = "Yeni Söz Kartı Əlavə Et";
+    addFormFields.innerHTML = `
+      <div class="form-group"><label>Mövzu</label><input class="form-input" id="inTopic" value="Mövzu 1"></div>
+      <div class="form-group"><label>Koreyaca söz</label><input class="form-input" id="inKo" placeholder="물"></div>
+      <div class="form-group"><label>Tərcüməsi</label><input class="form-input" id="inAz" placeholder="Su"></div>
+    `;
+    addModal.classList.add("open");
+  });
+
+  document.getElementById("openAddStoryBtn").addEventListener("click", () => {
+    if (!state.isAdmin) return;
+    addMode = "story";
+    document.getElementById("addModalTitle").textContent = "Yeni Hekayə Əlavə Et";
+    addFormFields.innerHTML = `
+      <div class="form-group"><label>Hekayə başlığı</label><input class="form-input" id="inStTitle" placeholder="Hekayə 4 · Ailə"></div>
+      <div class="form-group"><label>Koreyaca mətn</label><textarea class="form-textarea" id="inStKo" placeholder="우리 가족은 네 명입니다."></textarea></div>
+      <div class="form-group"><label>Azərbaycanca tərcümə</label><textarea class="form-textarea" id="inStAz" placeholder="Bizim ailəmiz dörd nəfərdən ibarətdir."></textarea></div>
+    `;
+    addModal.classList.add("open");
+  });
+
+  document.getElementById("confirmAddBtn").addEventListener("click", () => {
+    if (!state.isAdmin) return;
+    if (addMode === "lesson") {
+      const title = document.getElementById("inTitle").value.trim();
+      const theory = document.getElementById("inTheory").value.trim();
+      const rawTiles = document.getElementById("inTiles").value.trim();
+      if (!title) return;
+      const tiles = rawTiles ? rawTiles.split(",").map((pair) => {
+        const [c, s] = pair.split(":");
+        return { char: (c || "").trim(), sub: (s || "").trim() };
+      }) : [{ char: "한", sub: "nümunə" }];
+      state.data.lessons.push({ title, theory: theory || "Yeni dərs.", tiles });
+      activeLessonIdx = state.data.lessons.length - 1;
+      renderLessons();
+    } else if (addMode === "word") {
+      const topic = document.getElementById("inTopic").value.trim();
+      const ko = document.getElementById("inKo").value.trim();
+      const az = document.getElementById("inAz").value.trim();
+      if (!ko || !az) return;
+      state.data.words.push({ topic, ko, az });
+      wordIdx = state.data.words.length - 1;
+      renderWordCard();
+    } else if (addMode === "story") {
+      const title = document.getElementById("inStTitle").value.trim();
+      const ko = document.getElementById("inStKo").value.trim();
+      const az = document.getElementById("inStAz").value.trim();
+      if (!title || !ko) return;
+      state.data.stories.push({ title, ko, az });
+      activeStoryIdx = state.data.stories.length - 1;
+      renderStories();
+    }
+    saveState();
+    addModal.classList.remove("open");
+  });
+
+  document.getElementById("themeBtn").addEventListener("click", () => {
+    document.body.classList.toggle("light-space");
+  });
+
+  syncUI();
+  renderLessons();
+  renderWordCard();
+  renderStories();
+  renderQuiz();
+</script>
+
+</body>
+</html>
